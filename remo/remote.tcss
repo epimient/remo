@@ -1,0 +1,402 @@
+/* TV-01 - Evangelion-style command terminal.
+   orange = structure/alert, purple = EVA-01 accents, green = live/ok, red = danger.
+   Keep in sync with the palette constants at the top of app.py. */
+$eva-bg: #07060a;
+$eva-panel: #0e0b14;
+$eva-orange: #ff6a00;
+$eva-orange-dim: #7a3a12;
+$eva-purple: #9d6bff;
+$eva-purple-deep: #2a1748;
+$eva-green: #3dff6e;
+$eva-red: #ff2b2b;
+$eva-text: #ffd7a8;
+$eva-muted: #8c7a99;
+
+Screen {
+    background: $eva-bg;
+    color: $eva-text;
+}
+
+#masthead {
+    dock: top;
+    height: 1;
+    background: $eva-bg;
+    content-align: center middle;
+    overflow: hidden;
+}
+
+#body {
+    height: 1fr;
+}
+
+/* ---- left: status + remote -------------------------------------- */
+#left {
+    width: 36;
+    background: $eva-panel;
+    border: heavy $eva-orange;
+    border-title-color: $eva-bg;
+    border-title-background: $eva-orange;
+    border-title-style: bold;
+    padding: 0 1;
+}
+
+#left.down {
+    border: heavy $eva-red;
+    border-title-background: $eva-red;
+}
+
+#status {
+    height: 7;
+    padding: 0 0 1 0;
+    border-bottom: dashed $eva-orange-dim;
+}
+
+#remote {
+    height: 1fr;
+    margin-top: 1;
+    border: round $eva-purple-deep;
+    border-title-color: $eva-purple;
+    padding: 0 1;
+}
+
+#dpad {
+    layout: grid;
+    grid-size: 3 3;
+    grid-rows: 3 3 3;
+    grid-gutter: 0 1;
+    height: 9;
+    margin-bottom: 1;
+}
+
+#audio, #sys {
+    layout: grid;
+    grid-size: 3 1;
+    grid-rows: 3;
+    grid-gutter: 0 1;
+    height: 3;
+    margin-bottom: 1;
+}
+
+#remote Button {
+    width: 1fr;
+    height: 3;
+    min-width: 6;
+    background: $eva-purple-deep;
+    color: $eva-text;
+    border: none;
+    text-style: bold;
+}
+
+#remote Button:hover {
+    background: $eva-orange;
+    color: $eva-bg;
+}
+
+#remote Button.-active {
+    background: $eva-green;
+    color: $eva-bg;
+}
+
+#remote #k-ok {
+    background: $eva-orange;
+    color: $eva-bg;
+}
+
+#remote #k-mute, #remote #k-power {
+    color: $eva-red;
+}
+
+/* ---- right: apps + log ------------------------------------------- */
+#right {
+    width: 1fr;
+    padding: 0 0 0 1;
+}
+
+#apps {
+    height: 8;
+    background: $eva-panel;
+    border: heavy $eva-purple;
+    border-title-color: $eva-bg;
+    border-title-background: $eva-purple;
+    border-title-style: bold;
+    padding: 0 1;
+}
+
+#apps:focus {
+    border: heavy $eva-orange;
+    border-title-background: $eva-orange;
+}
+
+#apps ListItem {
+    height: 1;
+    background: $eva-panel;
+    color: $eva-text;
+    padding: 0 1;
+}
+
+#apps ListItem.-highlight {
+    background: $eva-purple-deep;
+    color: $eva-orange;
+    text-style: bold;
+}
+
+#apps:focus ListItem.-highlight {
+    background: $eva-orange;
+    color: $eva-bg;
+}
+
+#log {
+    height: 1fr;
+    margin-top: 1;
+    background: $eva-panel;
+    border: heavy $eva-orange-dim;
+    border-title-color: $eva-orange;
+    padding: 0 1;
+    scrollbar-background: $eva-bg;
+    scrollbar-color: $eva-purple-deep;
+}
+
+/* ---- command line ------------------------------------------------ */
+#cmdbar {
+    dock: bottom;
+    height: 3;
+    margin: 0 0 2 0;
+    border: heavy $eva-orange;
+    background: $eva-panel;
+}
+
+#cmdbar.remote {
+    border: heavy $eva-green;
+}
+
+#mode {
+    width: auto;
+    height: 1;
+    background: $eva-orange;
+    color: $eva-bg;
+    text-style: bold;
+}
+
+#mode.remote {
+    background: $eva-green;
+}
+
+#cmd {
+    width: 1fr;
+    height: 1;
+    border: none;
+    padding: 0 1;
+    background: $eva-panel;
+    color: $eva-text;
+}
+
+#cmd > .input--placeholder {
+    color: $eva-muted;
+}
+
+#cmd > .input--cursor {
+    background: $eva-orange;
+    color: $eva-bg;
+}
+
+#hint {
+    dock: bottom;
+    height: 1;
+    margin: 0 0 1 0;
+    padding: 0 1;
+    background: $eva-bg;
+    color: $eva-muted;
+    overflow: hidden;
+}
+
+Footer {
+    background: $eva-purple-deep;
+    color: $eva-text;
+}
+
+Footer .footer-key--key {
+    background: $eva-orange;
+    color: $eva-bg;
+}
+
+/* ---- tabs ---------------------------------------------------------- */
+#tabs {
+    height: 1fr;
+}
+
+#tabs > ContentTabs, Tabs {
+    background: $eva-bg;
+}
+
+Tab {
+    color: $eva-muted;
+    text-style: bold;
+}
+
+Tab.-active {
+    color: $eva-bg;
+    background: $eva-orange;
+}
+
+Tab:hover {
+    color: $eva-orange;
+}
+
+Underline > .underline--bar {
+    color: $eva-orange;
+    background: $eva-purple-deep;
+}
+
+TabPane {
+    padding: 0;
+}
+
+/* ---- data panels --------------------------------------------------- */
+MonitorPanel, StoragePanel, AppsPanel, DiagnosePanel, WallpaperPanel, DevicesPanel {
+    height: 1fr;
+    padding: 0 1;
+}
+
+#mon-head, #sto-head, #wall-head, #diag-head, #dev-current {
+    height: auto;
+    padding: 0 1;
+    margin-bottom: 1;
+    border: heavy $eva-orange-dim;
+    background: $eva-panel;
+}
+
+DataTable {
+    height: 1fr;
+    background: $eva-panel;
+    border: heavy $eva-purple;
+    scrollbar-background: $eva-bg;
+    scrollbar-color: $eva-purple-deep;
+}
+
+DataTable:focus {
+    border: heavy $eva-orange;
+}
+
+DataTable > .datatable--header {
+    background: $eva-purple-deep;
+    color: $eva-orange;
+    text-style: bold;
+}
+
+DataTable > .datatable--cursor {
+    background: $eva-orange 40%;
+    color: $eva-text;
+}
+
+DataTable > .datatable--even-row {
+    background: #120e1a;
+}
+
+#diag-detail {
+    height: auto;
+    min-height: 3;
+    padding: 0 1;
+    border: round $eva-purple-deep;
+}
+
+#dev-howto {
+    height: auto;
+    padding: 0 1;
+    border: round $eva-purple-deep;
+}
+
+#apps-filter, #dev-input {
+    height: 3;
+    border: heavy $eva-orange-dim;
+    background: $eva-panel;
+    color: $eva-text;
+}
+
+#apps-filter:focus, #dev-input:focus {
+    border: heavy $eva-orange;
+}
+
+.note {
+    height: 1;
+    padding: 0 1;
+    color: $eva-muted;
+}
+
+/* ---- dialogs ------------------------------------------------------- */
+ConfirmDialog, PromptDialog {
+    align: center middle;
+    background: $eva-bg 70%;
+}
+
+#dialog {
+    width: 72;
+    height: auto;
+    padding: 1 2;
+    background: $eva-panel;
+    border: heavy $eva-orange;
+}
+
+#dialog.danger {
+    border: heavy $eva-red;
+}
+
+#dlg-title {
+    color: $eva-orange;
+    margin-bottom: 1;
+}
+
+#dialog.danger #dlg-title {
+    color: $eva-red;
+}
+
+#dlg-body {
+    color: $eva-text;
+    margin-bottom: 1;
+}
+
+#dlg-buttons {
+    height: 3;
+    align: right middle;
+}
+
+#dlg-buttons Button {
+    margin-left: 2;
+}
+
+#dlg-input {
+    border: heavy $eva-orange;
+    background: $eva-bg;
+    color: $eva-text;
+}
+
+/* ---- splash / clean -------------------------------------------------- */
+Splash {
+    background: $eva-bg;
+}
+
+#splash-logo {
+    width: auto;
+    margin-bottom: 1;
+}
+
+#splash-sub, #splash-hint {
+    width: auto;
+    margin-bottom: 1;
+}
+
+#clean-head {
+    height: auto;
+    padding: 0 1;
+    margin-bottom: 1;
+    border: heavy $eva-orange-dim;
+    background: $eva-panel;
+}
+
+#clean-log {
+    height: 10;
+    margin-top: 1;
+    background: $eva-bg;
+    border: heavy $eva-purple-deep;
+    border-title-color: $eva-purple;
+    padding: 0 1;
+}

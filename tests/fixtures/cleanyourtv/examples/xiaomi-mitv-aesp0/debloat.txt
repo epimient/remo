@@ -1,0 +1,5 @@
+# Xiaomi Mi TV Stick (MiTV-AESP0, codename aquaman) - fixture for REMO's tests
+com.miui.tv.analytics
+tv.alphonso.alphonso_eula   # Alphonso automatic content recognition (viewing tracking)
+tv.pluto.android
+com.dazn

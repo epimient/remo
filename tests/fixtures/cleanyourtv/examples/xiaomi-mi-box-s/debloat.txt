@@ -1,0 +1,2 @@
+# Xiaomi Mi Box S (MIBOX4, codename oneday) - fixture
+com.miui.tv.analytics

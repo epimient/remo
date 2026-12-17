@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+# ADB private keys must never be committed
+adbkey
+adbkey.pub
+*.pem
