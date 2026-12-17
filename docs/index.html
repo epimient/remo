@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REMO · Control universal para tu TV desde la terminal</title>
+<meta name="description" content="REMO controla, diagnostica y limpia Android TV, Google TV, Fire TV y TV box desde la terminal, por Wi-Fi y sin root. Código abierto, licencia MIT.">
+<meta property="og:title" content="REMO · Tu TV, desde la terminal">
+<meta property="og:description" content="Mando, monitor tipo htop, diagnóstico y limpieza de bloatware para Android TV, por Wi-Fi y sin root.">
+<meta property="og:image" content="capturas/01-control.png">
+<meta name="theme-color" content="#07060a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07060a;
+  --bg-2: #0e0b14;
+  --bg-3: #15111d;
+  --line: #2a2233;
+  --line-2: #3a2f46;
+  --text: #f4ece4;
+  --text-2: #b9aec4;
+  --muted: #8c7a99;
+  --orange: #ff6a00;
+  --orange-soft: #ff8a3d;
+  --amber: #ffd7a8;
+  --purple: #9d6bff;
+  --purple-deep: #2a1748;
+  --green: #3dff6e;
+  --red: #ff4d4d;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --radius: 4px;
+  --wrap: 1180px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 17px/1.6 var(--display); font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+::selection { background: var(--orange); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 28px; }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--orange); color: var(--bg); padding: 10px 16px; z-index: 100; font-weight: 700; }
+.skip:focus { left: 16px; top: 16px; }
+
+/* ---------- type ---------- */
+.label {
+  font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--orange); display: inline-flex; gap: 12px; align-items: center;
+}
+.label .kanji { color: var(--purple); letter-spacing: .05em; }
+.label::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+h1, h2, h3 { font-family: var(--display); margin: 0; line-height: 1.02; letter-spacing: -.02em; }
+h1 { font-size: clamp(46px, 7.4vw, 104px); font-weight: 800; font-stretch: 112%; }
+h2 { font-size: clamp(34px, 4.6vw, 60px); font-weight: 750; font-stretch: 108%; margin-top: 18px; }
+h3 { font-size: 22px; font-weight: 700; font-stretch: 104%; letter-spacing: -.01em; line-height: 1.2; }
+.lead { font-size: clamp(18px, 1.7vw, 21px); color: var(--text-2); max-width: 60ch; margin: 22px 0 0; }
+.accent { color: var(--orange); }
+code, kbd, .mono { font-family: var(--mono); font-size: .88em; }
+kbd {
+  border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 3px;
+  padding: 1px 6px; background: var(--bg-3); color: var(--amber); font-size: .8em;
+}
+p code { color: var(--amber); }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; gap: 32px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 800 20px/1 var(--display); font-stretch: 125%; letter-spacing: .02em; }
+.brand-mark { width: 26px; height: 18px; background: repeating-linear-gradient(90deg, var(--orange) 0 3px, transparent 3px 6px); }
+.brand small { font: 500 11px/1 var(--mono); color: var(--muted); letter-spacing: .1em; }
+.nav { display: flex; gap: 26px; margin-left: auto; }
+.nav a { text-decoration: none; color: var(--text-2); font-size: 15px; font-weight: 500; }
+.nav a:hover { color: var(--text); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px;
+  padding: 0 22px; border-radius: var(--radius); font: 600 15px/1 var(--display); text-decoration: none;
+  border: 1px solid transparent; cursor: pointer; transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+.btn-primary { background: var(--orange); color: #120800; }
+.btn-primary:hover { background: var(--orange-soft); }
+.btn-ghost { border-color: var(--line-2); color: var(--text); background: transparent; }
+.btn-ghost:hover { border-color: var(--text-2); }
+.btn-sm { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.menu-toggle { display: none; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; padding: 88px 0 40px; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background:
+    radial-gradient(60% 50% at 85% 10%, rgba(157,107,255,.18), transparent 70%),
+    radial-gradient(40% 40% at 10% 0%, rgba(255,106,0,.12), transparent 70%);
+}
+.hero .wrap { position: relative; }
+.hero h1 { margin-top: 26px; max-width: 11ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 36px; align-items: center; }
+.install-line {
+  display: flex; align-items: stretch; border: 1px solid var(--line-2); border-radius: var(--radius);
+  background: var(--bg-2); font-family: var(--mono); font-size: 14px; overflow: hidden; max-width: 100%;
+}
+.install-line code { padding: 13px 16px; white-space: nowrap; overflow-x: auto; color: var(--amber); }
+.install-line code span { color: var(--muted); }
+.copy {
+  border: 0; border-left: 1px solid var(--line-2); background: var(--bg-3); color: var(--text);
+  font: 500 13px/1 var(--mono); padding: 0 16px; cursor: pointer; min-width: 92px;
+}
+.copy:hover { background: var(--purple-deep); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 28px 0 0; padding: 0; list-style: none; font: 500 13px/1.4 var(--mono); color: var(--muted); }
+.facts li::before { content: "/ "; color: var(--orange); }
+
+.screen {
+  margin-top: 64px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg-2);
+  box-shadow: 0 40px 120px -40px rgba(255,106,0,.35), 0 0 0 1px rgba(0,0,0,.6);
+  overflow: hidden;
+}
+.screen-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); font: 500 12px/1 var(--mono); color: var(--muted); }
+.screen-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-2); display: inline-block; }
+.screen-bar span { margin-left: 8px; }
+.screen img { width: 100%; }
+
+/* ---------- sections ---------- */
+section { padding: 120px 0; border-top: 1px solid var(--line); }
+.section-head { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; margin-bottom: 64px; }
+.section-head .lead { margin: 0; }
+
+/* paths */
+.paths { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: var(--radius); }
+.path {
+  display: flex; flex-direction: column; gap: 14px; padding: 30px 26px 26px; text-decoration: none;
+  border-right: 1px solid var(--line); min-height: 250px; transition: background .25s;
+}
+.path:last-child { border-right: 0; }
+.path:hover { background: var(--bg-2); }
+.path .n { font: 500 12px/1 var(--mono); color: var(--muted); }
+.path p { margin: 0; color: var(--text-2); font-size: 15px; }
+.path .go { margin-top: auto; font: 500 13px/1 var(--mono); color: var(--orange); }
+.path:hover .go { text-decoration: underline; text-underline-offset: 4px; }
+
+/* features: tab switcher */
+.features { display: grid; grid-template-columns: 320px 1fr; gap: 48px; align-items: start; }
+.tablist { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.tab {
+  all: unset; cursor: pointer; display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 18px 4px;
+  border-bottom: 1px solid var(--line); color: var(--text-2);
+}
+.tab:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+.tab .key { font: 500 12px/1.6 var(--mono); color: var(--muted); grid-row: span 2; padding-top: 3px; }
+.tab strong { font-weight: 700; color: var(--text-2); font-size: 18px; }
+.tab .desc { grid-column: 2; font-size: 14px; color: var(--muted); display: none; line-height: 1.5; }
+.tab[aria-selected="true"] strong { color: var(--text); }
+.tab[aria-selected="true"] .key { color: var(--orange); }
+.tab[aria-selected="true"] .desc { display: block; }
+.tab:hover strong { color: var(--text); }
+.panel-frame { position: sticky; top: 96px; }
+.panel-frame figcaption { margin-top: 14px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
+
+/* commands */
+.cmd-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.term {
+  border: 1px solid var(--line-2); border-radius: 8px; background: #050407; overflow: hidden;
+  font: 400 14.5px/1.9 var(--mono);
+}
+.term-body { padding: 22px 24px 26px; }
+.term .p { color: var(--purple); }
+.term .c { color: var(--text); }
+.term .o { color: var(--green); }
+.term .m { color: var(--muted); }
+.term .line { white-space: pre-wrap; word-break: break-word; }
+.term .gap { height: 12px; }
+.cmd-list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 14px; }
+.cmd-list li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.cmd-list code { color: var(--amber); font-size: 14px; }
+.cmd-list span { color: var(--muted); font-size: 14px; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; counter-reset: s; }
+.step { padding: 0 32px 0 0; margin-right: 32px; border-right: 1px solid var(--line); }
+.step:last-child { border-right: 0; margin-right: 0; }
+.step .num { font: 800 64px/1 var(--display); font-stretch: 125%; color: transparent; -webkit-text-stroke: 1px var(--orange); }
+.step .where { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--purple); margin: 22px 0 10px; }
+.step p { color: var(--text-2); font-size: 15.5px; margin: 12px 0 0; }
+.step ol { margin: 14px 0 0; padding-left: 20px; color: var(--text-2); font-size: 15.5px; }
+.step ol li { margin-bottom: 6px; }
+.alt-install { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.alt-install div { background: var(--bg); padding: 22px 24px; }
+.alt-install h4 { margin: 0 0 8px; font: 500 12px/1 var(--mono); color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.alt-install code { color: var(--amber); font-size: 13px; word-break: break-all; }
+
+/* case study */
+.case { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; }
+.timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--line-2); }
+.timeline li { position: relative; padding: 0 0 34px 30px; }
+.timeline li::before { content: ""; position: absolute; left: -5px; top: 8px; width: 9px; height: 9px; background: var(--bg); border: 1px solid var(--orange); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline li:last-child::before { background: var(--green); border-color: var(--green); }
+.timeline .t { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.timeline p { margin: 8px 0 0; color: var(--text-2); }
+.timeline code { color: var(--amber); }
+.quote { font: 650 clamp(24px, 2.6vw, 32px)/1.25 var(--display); font-stretch: 104%; letter-spacing: -.01em; margin: 34px 0 0; }
+
+/* compatibility */
+.compat { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+.compat th, .compat td { text-align: left; padding: 18px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compat thead th { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.compat td:first-child { font-weight: 650; width: 34%; }
+.compat td:nth-child(2) { width: 16%; font-family: var(--mono); font-size: 13px; }
+.compat td:last-child { color: var(--text-2); }
+.yes { color: var(--green); } .part { color: var(--amber); } .no { color: var(--red); }
+.compat-wrap { overflow-x: auto; }
+.not-android { margin-top: 56px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 48px; padding: 40px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.not-android p { margin: 0 0 14px; color: var(--text-2); }
+.not-android p:last-child { margin-bottom: 0; }
+
+/* safety */
+.safety { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+.safety div { border-top: 2px solid var(--orange); padding-top: 26px; }
+.safety div:nth-child(2) { border-color: var(--purple); }
+.safety div:nth-child(3) { border-color: var(--green); }
+.safety p { color: var(--text-2); margin: 14px 0 0; font-size: 15.5px; }
+
+/* faq */
+.faq { max-width: 860px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary {
+  cursor: pointer; list-style: none; padding: 24px 40px 24px 0; position: relative;
+  font: 650 19px/1.35 var(--display); font-stretch: 102%;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 21px; font: 400 24px/1 var(--mono); color: var(--orange); }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { margin: 0 0 24px; color: var(--text-2); max-width: 70ch; }
+
+/* credit */
+.credit { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.credit p { color: var(--text-2); margin: 0 0 16px; }
+.credit-card { border: 1px solid var(--line-2); border-radius: var(--radius); padding: 34px; background: linear-gradient(160deg, var(--purple-deep), var(--bg-2) 60%); }
+.credit-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 12px 24px; font-size: 15px; }
+.credit-card dt { font: 500 12px/1.8 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.credit-card dd { margin: 0; color: var(--text); }
+
+/* cta + footer */
+.cta { text-align: center; padding: 140px 0; }
+.cta h2 { margin: 18px auto 0; max-width: 14ch; }
+.cta .hero-actions { justify-content: center; }
+footer { border-top: 1px solid var(--line); padding: 56px 0 64px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; }
+footer h4 { margin: 0 0 14px; font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--text-2); }
+footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+footer a { text-decoration: none; color: var(--muted); }
+footer a:hover { color: var(--text); }
+footer .fine { margin-top: 14px; max-width: 42ch; line-height: 1.55; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1000px) {
+  .paths { grid-template-columns: 1fr 1fr; }
+  .path:nth-child(2) { border-right: 0; }
+  .path:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .features { grid-template-columns: 1fr; }
+  .panel-frame { position: static; order: -1; }
+  .cmd-grid, .case, .credit, .not-android, .section-head { grid-template-columns: 1fr; }
+  .section-head { gap: 20px; }
+  .steps, .safety, .alt-install { grid-template-columns: 1fr; }
+  .step { border-right: 0; margin: 0 0 48px; padding: 0; }
+  footer .wrap { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 20px; }
+  .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav.open { display: flex; }
+  .nav a { padding: 16px 20px; border-top: 1px solid var(--line); }
+  .menu-toggle { display: inline-flex; margin-left: auto; }
+  .top .gh { display: none; }
+  section { padding: 84px 0; }
+  .hero { padding-top: 56px; }
+  .paths { grid-template-columns: 1fr; }
+  .path { border-right: 0; border-bottom: 1px solid var(--line); min-height: 0; }
+  .path:last-child { border-bottom: 0; }
+  .install-line { width: 100%; }
+  .compat td:first-child { width: auto; }
+  .not-android { padding: 26px; }
+  footer .wrap { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="REMO, inicio"><span class="brand-mark" aria-hidden="true"></span>REMO <small>v1.1.0</small></a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#funciones">Funciones</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#compatibilidad">Compatibilidad</a>
+      <a href="#seguridad">Seguridad</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
+    <a class="btn btn-ghost btn-sm gh" href="https://github.com/epimient/remo">GitHub</a>
+    <button class="btn btn-ghost btn-sm menu-toggle" aria-expanded="false" aria-controls="nav">Menú</button>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <span class="label"><span class="kanji">遠隔操作端末</span> Android TV · Google TV · Fire TV · TV box</span>
+    <h1>Tu TV, desde la <span class="accent">terminal</span>.</h1>
+    <p class="lead">REMO es el mando, el monitor y el técnico de tu televisor en una sola ventana: controla, mide la memoria, encuentra por qué se cuelga y la limpia de anuncios. Por Wi-Fi, sin root y sin instalar nada en la TV.</p>
+    <div class="hero-actions">
+      <div class="install-line">
+        <code id="install-cmd"><span>$</span> git clone https://github.com/epimient/remo.git &amp;&amp; cd remo &amp;&amp; ./install.sh</code>
+        <button class="copy" data-copy="install-cmd" type="button">Copiar</button>
+      </div>
+      <a class="btn btn-ghost" href="#instalar">Ver los 3 pasos</a>
+    </div>
+    <ul class="facts">
+      <li>Linux, macOS y Windows</li>
+      <li>Sin root</li>
+      <li>Todo se puede deshacer</li>
+      <li>Código abierto, MIT</li>
+    </ul>
+
+    <figure class="screen" style="margin-left:0;margin-right:0;margin-bottom:0">
+      <img src="capturas/01-control.png" width="1629" height="1026" alt="REMO en una terminal: pestañas de control, monitor, almacén, apps, diagnóstico, limpieza, fondo y TVs; a la izquierda el estado de la TV y el mando, a la derecha la lista de apps y el registro de comandos.">
+    </figure>
+  </div>
+</div>
+
+<!-- PATHS -->
+<section id="empezar" aria-labelledby="t-empezar">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">選択</span> 00 · Por dónde empezar</span>
+        <h2 id="t-empezar">¿Qué le pasa a tu TV?</h2>
+      </div>
+      <p class="lead">Elige lo que buscas. Todo está en la misma herramienta, en una pestaña distinta.</p>
+    </div>
+    <div class="paths">
+      <a class="path" href="#funciones" data-tab="control">
+        <span class="n">01</span>
+        <h3>Quiero controlarla desde el PC</h3>
+        <p>Mando con el teclado, apps numeradas y frases como «reproduce bluey en disney como Ana».</p>
+        <span class="go">Control y comandos</span>
+      </a>
+      <a class="path" href="#caso">
+        <span class="n">02</span>
+        <h3>Se cuelga o se reinicia sola</h3>
+        <p>El diagnóstico lee los registros de la TV y te dice la causa, con el arreglo listo para aplicar.</p>
+        <span class="go">Ver un caso real</span>
+      </a>
+      <a class="path" href="#funciones" data-tab="limpieza">
+        <span class="n">03</span>
+        <h3>Está llena de anuncios</h3>
+        <p>Desactiva el bloatware de tu modelo exacto e instala un launcher limpio. Reversible con una tecla.</p>
+        <span class="go">Limpieza</span>
+      </a>
+      <a class="path" href="#no-android">
+        <span class="n">04</span>
+        <h3>Mi TV no es Android</h3>
+        <p>Samsung, LG o Roku no permiten ADB. Te explicamos qué sí puedes hacer.</p>
+        <span class="go">Otras TVs</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="funciones" aria-labelledby="t-funciones">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">機能</span> 01 · Ocho pestañas</span>
+        <h2 id="t-funciones">Todo tu televisor, de F2 a F9.</h2>
+      </div>
+      <p class="lead">Cada pestaña es una tecla de función. Lo que borra datos pide confirmación y las apps críticas del sistema están protegidas.</p>
+    </div>
+
+    <div class="features">
+      <div class="tablist" role="tablist" aria-label="Pestañas de REMO" aria-orientation="vertical">
+        <button class="tab" role="tab" id="tab-control" aria-controls="feature-panel" aria-selected="true" data-img="capturas/01-control.png" data-alt="Pestaña de control con mando, apps y registro" data-cap="F1 cambia al modo MANDO: flechas, Enter, volumen y números para abrir apps.">
+          <span class="key">F2</span><strong>Control</strong><span class="desc">Mando completo, apps de tu TV numeradas y comandos en español o estilo terminal.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-monitor" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/03-monitor.png" data-alt="Monitor de RAM, swap, CPU y procesos" data-cap="Refresco cada 3 s. «k» cierra una app, «b» le quita el segundo plano.">
+          <span class="key">F3</span><strong>Monitor</strong><span class="desc">Como htop: RAM, swap y CPU con barras y procesos ordenados por memoria.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-almacen" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/04-almacen.png" data-alt="Almacenamiento por partición y por app" data-cap="«t» libera la caché de todas las apps sin cerrar sesiones.">
+          <span class="key">F4</span><strong>Almacén</strong><span class="desc">Espacio libre y cuánto ocupa cada app: APK, datos y caché.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-apps" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/05-apps.png" data-alt="Lista de apps con tipo y estado" data-cap="Desactivar es reversible. Desinstalar pide confirmación en rojo.">
+          <span class="key">F5</span><strong>Apps</strong><span class="desc">Abrir, desactivar, desinstalar, bloquear segundo plano e instalar APKs desde tu PC.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-diagnostico" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/06-diagnostico.png" data-alt="Diagnóstico con hallazgos y arreglos" data-cap="Los hallazgos con arreglo automático se aplican con «f», previa confirmación.">
+          <span class="key">F6</span><strong>Diagnóstico</strong><span class="desc">Reinicios forzados, RAM baja, procesos matados, disco lleno, caché y apps pesadas.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-limpieza" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/07-limpieza.png" data-alt="Limpieza con la lista de bloatware del modelo" data-cap="Usa las listas y scripts de CleanYourTV. «u» lo deshace todo.">
+          <span class="key">F7</span><strong>Limpieza</strong><span class="desc">La lista de bloatware de tu modelo, más un launcher limpio estilo Apple TV.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-fondo" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/08-fondos.png" data-alt="Gestor de fondos de pantalla" data-cap="Sube una carpeta entera; las imágenes no se recomprimen.">
+          <span class="key">F8</span><strong>Fondo</strong><span class="desc">Tus fotos como fondos rotativos del launcher.</span>
+        </button>
+        <button class="tab" role="tab" id="tab-tvs" aria-controls="feature-panel" aria-selected="false" tabindex="-1" data-img="capturas/09-tvs.png" data-alt="Búsqueda de TVs en la red" data-cap="Encuentra las TVs con ADB de tu red en unos dos segundos.">
+          <span class="key">F9</span><strong>TVs</strong><span class="desc">Busca TVs en tu red, guarda varias y cambia entre ellas.</span>
+        </button>
+      </div>
+      <figure class="panel-frame" id="feature-panel" role="tabpanel" aria-labelledby="tab-control" style="margin:0">
+        <div class="screen" style="margin-top:0">
+          <img id="feature-img" src="capturas/01-control.png" width="1629" height="1026" alt="Pestaña de control con mando, apps y registro" loading="lazy">
+        </div>
+        <figcaption id="feature-cap">F1 cambia al modo MANDO: flechas, Enter, volumen y números para abrir apps.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- COMMANDS -->
+<section id="comandos" aria-labelledby="t-comandos">
+  <div class="wrap cmd-grid">
+    <div>
+      <span class="label"><span class="kanji">命令</span> 02 · Comandos</span>
+      <h2 id="t-comandos">Escribe lo que quieres ver.</h2>
+      <p class="lead">REMO entiende frases en español y también la sintaxis de siempre. Elige el perfil de Disney+ o Netflix, busca el título y confirma cuando el vídeo ya suena.</p>
+      <ul class="cmd-list">
+        <li><code>reproduce bluey en disney como Ana</code><span>Perfil, búsqueda y reproducción.</span></li>
+        <li><code>play disney "bluey" -u Ana</code><span>Lo mismo, estilo terminal.</span></li>
+        <li><code>abre stranger things</code><span>Lo abre directo en Netflix.</span></li>
+        <li><div><code>reproduce gatos en youtube</code> · <code>vol 12</code> · <code>mute</code></div><span>Vídeos, volumen y navegación.</span></li>
+      </ul>
+    </div>
+    <div class="term" role="img" aria-label="Ejemplo de sesión: el usuario escribe reproduce high potential en disney como Ana y REMO responde arrancando Disney+, buscando y confirmando que reproduce.">
+      <div class="screen-bar" aria-hidden="true"><i></i><i></i><i></i><span>remo · comando</span></div>
+      <div class="term-body" aria-hidden="true">
+        <div class="line"><span class="p">CMD ›</span> <span class="c">perfiles disney Ana Luis Sofía</span></div>
+        <div class="line"><span class="o">✓ perfiles de Disney: Ana · Luis · Sofía</span></div>
+        <div class="gap"></div>
+        <div class="line"><span class="p">CMD ›</span> <span class="c">reproduce high potential en disney como Ana</span></div>
+        <div class="line"><span class="m">Disney+: arrancando como Ana…</span></div>
+        <div class="line"><span class="m">Disney+: buscando 'high potential'…</span></div>
+        <div class="line"><span class="o">▶ reproduciendo 'high potential' en el perfil Ana</span></div>
+        <div class="gap"></div>
+        <div class="line"><span class="p">CMD ›</span> <span class="c">vol 12</span></div>
+        <div class="line"><span class="o">volumen → 12 (antes: 8/15)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section id="instalar" aria-labelledby="t-instalar">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">設定</span> 03 · Instalación</span>
+        <h2 id="t-instalar">Tres pasos. Una sola vez.</h2>
+      </div>
+      <p class="lead">Necesitas Python 3.9 o superior en tu computador y la TV en la misma red. No hace falta instalar <code>adb</code>: REMO lo habla por sí mismo.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <div class="where">En la TV</div>
+        <h3>Activa la depuración</h3>
+        <ol>
+          <li>Ajustes › Preferencias del dispositivo › Información.</li>
+          <li>Pulsa 7 veces <strong>Compilación</strong>.</li>
+          <li>Opciones para desarrolladores › <strong>Depuración USB</strong>.</li>
+        </ol>
+        <p>En Fire TV: Mi Fire TV › Acerca de, 7 veces sobre el nombre, y luego Depuración ADB.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <div class="where">En tu computador</div>
+        <h3>Instala REMO</h3>
+        <p>Clona el repositorio y ejecuta el instalador. Crea su propio entorno y el comando <code>remo</code>.</p>
+        <div class="install-line" style="margin-top:18px">
+          <code id="install-cmd-2"><span>$</span> ./install.sh</code>
+          <button class="copy" data-copy="install-cmd-2" type="button">Copiar</button>
+        </div>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <div class="where">La primera vez</div>
+        <h3>Conecta y acepta</h3>
+        <p>Escribe <code>remo</code>. Busca tu TV en la red; elígela y acepta el aviso «¿Permitir la depuración?» en la pantalla. Desde ahí, REMO la recuerda.</p>
+      </div>
+    </div>
+    <div class="alt-install">
+      <div><h4>Con pipx</h4><code>pipx install git+https://github.com/epimient/remo.git</code></div>
+      <div><h4>Windows</h4><code>py -m pip install git+https://github.com/epimient/remo.git</code></div>
+      <div><h4>Guía completa</h4><a href="https://github.com/epimient/remo/blob/main/docs/INSTALACION.md">Paso a paso por sistema y marca de TV</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDY -->
+<section id="caso" aria-labelledby="t-caso">
+  <div class="wrap case">
+    <div>
+      <span class="label"><span class="kanji">診断</span> 04 · Caso real</span>
+      <h2 id="t-caso">La TV que se reiniciaba con Netflix.</h2>
+      <p class="lead">REMO nació diagnosticando un Xiaomi Mi TV Stick de 1 GB que se reiniciaba cada vez que alguien abría Netflix o Disney+.</p>
+      <p class="quote">No era el disco ni el wifi. Era la memoria, y el registro lo decía.</p>
+    </div>
+    <ol class="timeline">
+      <li><span class="t">Síntoma</span><p>Al abrir una app de vídeo, la imagen se congela unos segundos y la TV se reinicia.</p></li>
+      <li><span class="t">Evidencia</span><p>El diagnóstico encuentra <code>reboot_mode=watchdog_reboot</code>: el sistema se colgó y su perro guardián lo reinició.</p></li>
+      <li><span class="t">Causa</span><p>Con varias apps de fondo quedaban menos de 100 MB libres. El decodificador de vídeo protegido no encontraba memoria y el equipo se congelaba.</p></li>
+      <li><span class="t">Arreglo</span><p>Quitar el segundo plano a dos apps y volver a desactivar una que una actualización había reactivado. Todo reversible.</p></li>
+      <li><span class="t">Resultado</span><p>Netflix y Disney+ reproducen sin reiniciarse.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- COMPATIBILITY -->
+<section id="compatibilidad" aria-labelledby="t-compat">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">互換</span> 05 · Compatibilidad</span>
+        <h2 id="t-compat">¿Funciona con mi TV?</h2>
+      </div>
+      <p class="lead">Con todo lo que corra Android 7 o superior y permita activar la depuración. CleanYourTV aporta listas probadas para más de 200 modelos.</p>
+    </div>
+    <div class="compat-wrap">
+      <table class="compat">
+        <thead><tr><th scope="col">Dispositivo</th><th scope="col">Soporte</th><th scope="col">Notas</th></tr></thead>
+        <tbody>
+          <tr><td>Android TV y Google TV</td><td class="yes">Completo</td><td>Xiaomi Mi Box y Mi TV Stick, Chromecast con Google TV, Nvidia Shield, TCL, Hisense, Sony, Philips.</td></tr>
+          <tr><td>TV box Android</td><td class="yes">Completo</td><td>X96, H96, Tanix, MXQ y similares. Muchos traen ADB por red activado de fábrica.</td></tr>
+          <tr><td>Amazon Fire TV</td><td class="part">Casi todo</td><td>Todo menos cambiar el launcher: Fire OS no cede la pantalla de inicio.</td></tr>
+          <tr><td>Roku, Samsung, LG, Apple TV</td><td class="no">No</td><td>No usan Android y no tienen ADB.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="not-android" id="no-android">
+      <div>
+        <span class="label"><span class="kanji">他</span> Otras TVs</span>
+        <h3 style="margin-top:16px;font-size:28px">Samsung, LG o Roku</h3>
+      </div>
+      <div>
+        <p>Estos sistemas no permiten ver procesos, memoria ni desactivar apps desde fuera. Lo que sí puedes hacer hoy es apagar el rastreo desde sus propios menús: el reconocimiento de contenido (ACR), los anuncios personalizados y el acceso de las apps al micrófono.</p>
+        <p>CleanYourTV mantiene una guía paso a paso por marca. Un modo de mando para Roku, a través de su API de red local, está previsto en REMO.</p>
+        <p><a class="btn btn-ghost btn-sm" href="https://cleanyour.tv/not-android">Guía de privacidad para TVs no Android</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SAFETY -->
+<section id="seguridad" aria-labelledby="t-seguridad">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">安全</span> 06 · Seguridad</span>
+        <h2 id="t-seguridad">¿Es seguro? Sí, y se deshace.</h2>
+      </div>
+      <p class="lead">REMO usa ADB, la depuración oficial de Android. No instala nada en la TV ni necesita permisos especiales.</p>
+    </div>
+    <div class="safety">
+      <div>
+        <h3>Desactivar no es borrar</h3>
+        <p>La limpieza desactiva apps, no las desinstala. Antes guarda un registro, y la tecla «u» lo devuelve todo como estaba, launcher de fábrica incluido.</p>
+      </div>
+      <div>
+        <h3>Nada destructivo sin preguntar</h3>
+        <p>Desinstalar o borrar datos abre un diálogo rojo con «Cancelar» seleccionado. El Home, Ajustes y los servicios de Google no se pueden tocar.</p>
+      </div>
+      <div>
+        <h3>Código abierto</h3>
+        <p>Licencia MIT. Puedes leer cada línea, y las pruebas corren contra una TV simulada sin tocar la tuya.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="preguntas" aria-labelledby="t-faq">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="label"><span class="kanji">質問</span> 07 · Preguntas</span>
+        <h2 id="t-faq">Antes de empezar.</h2>
+      </div>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>¿Necesito root o instalar algo en la TV?</summary>
+        <p>No. Solo activar la depuración en las opciones para desarrolladores. REMO se conecta por la red con el mismo protocolo que usan los desarrolladores de Android.</p>
+      </details>
+      <details>
+        <summary>¿Puede romper mi televisor?</summary>
+        <p>La limpieza solo desactiva apps y se deshace con una tecla. REMO no deja la TV sin pantalla de inicio ni desactiva el servicio que guarda tu red Wi-Fi. Desinstalar y borrar datos sí son definitivos, por eso piden confirmación.</p>
+      </details>
+      <details>
+        <summary>REMO no encuentra mi TV. ¿Qué hago?</summary>
+        <p>Comprueba que la TV y el computador estén en la misma red (no en la de invitados) y que la depuración siga activada. Si aun así no aparece, escribe su IP en la pestaña TVs; la ves en Ajustes › Red.</p>
+      </details>
+      <details>
+        <summary>¿Funciona en Google TV con «Depuración inalámbrica»?</summary>
+        <p>Si tu TV solo ofrece emparejamiento con código, empareja una vez con el <code>adb</code> oficial y abre el puerto clásico con <code>adb tcpip 5555</code>. En la mayoría de TVs basta con «Depuración USB».</p>
+      </details>
+      <details>
+        <summary>¿Debo dejar la depuración activada?</summary>
+        <p>Mientras la uses, sí. Si vas a pasar un tiempo sin REMO, apágala: con la depuración activa, cualquier equipo de tu red que la TV haya autorizado puede controlarla.</p>
+      </details>
+      <details>
+        <summary>¿Qué relación tiene con CleanYourTV?</summary>
+        <p>REMO está basado en CleanYourTV. Nació como su interfaz de terminal y usa sus listas, scripts y launcher para todo lo que tiene que ver con limpiar la TV.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- CREDIT -->
+<section id="creditos" aria-labelledby="t-creditos">
+  <div class="wrap credit">
+    <div>
+      <span class="label"><span class="kanji">由来</span> 08 · Origen</span>
+      <h2 id="t-creditos">Basado en CleanYourTV.</h2>
+      <p class="lead">Las listas de bloatware por modelo, los scripts de limpieza con sus protecciones y el launcher estilo Apple TV son trabajo de Gathin23 y su comunidad. REMO los ejecuta sin modificarlos y les suma control, monitor y diagnóstico.</p>
+      <p style="margin-top:28px"><a class="btn btn-ghost" href="https://github.com/Gathin23/cleanyourtv">CleanYourTV en GitHub</a></p>
+    </div>
+    <div class="credit-card">
+      <dl>
+        <dt>Proyecto</dt><dd>REMO</dd>
+        <dt>Versión</dt><dd>1.1.0</dd>
+        <dt>Licencia</dt><dd>MIT</dd>
+        <dt>Basado en</dt><dd><a href="https://github.com/Gathin23/cleanyourtv">CleanYourTV</a> (MIT)</dd>
+        <dt>Hecho con</dt><dd>Python, Textual y adb-shell</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" aria-labelledby="t-cta">
+  <div class="wrap">
+    <span class="label"><span class="kanji">開始</span> Listo</span>
+    <h2 id="t-cta">Toma el control de tu TV.</h2>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#instalar">Instalar REMO</a>
+      <a class="btn btn-ghost" href="https://github.com/epimient/remo">Ver el código</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"></span>REMO</a>
+      <p class="fine">Versión 1.1.0 · Licencia MIT · Basado en CleanYourTV. Android, Google TV, Fire TV, Roku, Netflix y Disney+ son marcas de sus respectivos dueños; REMO no está afiliado a ninguno.</p>
+    </div>
+    <div>
+      <h4>Producto</h4>
+      <ul><li><a href="#funciones">Funciones</a></li><li><a href="#comandos">Comandos</a></li><li><a href="#compatibilidad">Compatibilidad</a></li></ul>
+    </div>
+    <div>
+      <h4>Documentación</h4>
+      <ul>
+        <li><a href="https://github.com/epimient/remo/blob/main/docs/INSTALACION.md">Instalación</a></li>
+        <li><a href="https://github.com/epimient/remo/blob/main/docs/USO.md">Manual de uso</a></li>
+        <li><a href="https://github.com/epimient/remo/blob/main/docs/SOLUCION-DE-PROBLEMAS.md">Solución de problemas</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Proyecto</h4>
+      <ul>
+        <li><a href="https://github.com/epimient/remo">GitHub</a></li>
+        <li><a href="https://github.com/epimient/remo/blob/main/CHANGELOG.md">Cambios</a></li>
+        <li><a href="https://github.com/Gathin23/cleanyourtv">CleanYourTV</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+// copy buttons
+document.querySelectorAll(".copy").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const text = document.getElementById(btn.dataset.copy).textContent.replace(/^\$\s*/, "");
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Copiado"; }
+    catch { btn.textContent = "Selecciónalo"; }
+    setTimeout(() => (btn.textContent = "Copiar"), 1800);
+  });
+});
+
+// feature tabs (WAI-ARIA tabs pattern, vertical)
+const tabs = [...document.querySelectorAll(".tab")];
+const img = document.getElementById("feature-img");
+const panel = document.getElementById("feature-panel");
+function select(tab, focus) {
+  tabs.forEach(t => { const on = t === tab; t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1; });
+  img.src = tab.dataset.img; img.alt = tab.dataset.alt;
+  document.getElementById("feature-cap").textContent = tab.dataset.cap;
+  panel.setAttribute("aria-labelledby", tab.id);
+  if (focus) tab.focus();
+}
+tabs.forEach((tab, i) => {
+  tab.addEventListener("click", () => select(tab));
+  tab.addEventListener("keydown", e => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
+    if (e.key === "Home") { e.preventDefault(); select(tabs[0], true); }
+    if (e.key === "End") { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+  });
+});
+// path cards that point at a specific tab
+document.querySelectorAll(".path[data-tab]").forEach(a =>
+  a.addEventListener("click", () => select(document.getElementById("tab-" + a.dataset.tab))));
+
+// mobile menu
+const toggle = document.querySelector(".menu-toggle"), nav = document.getElementById("nav");
+toggle.addEventListener("click", () => {
+  const open = nav.classList.toggle("open"); toggle.setAttribute("aria-expanded", open);
+});
+nav.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+  nav.classList.remove("open"); toggle.setAttribute("aria-expanded", false);
+}));
+</script>
+</body>
+</html>
