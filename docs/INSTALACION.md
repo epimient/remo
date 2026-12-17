@@ -1,4 +1,4 @@
-# 🚀 Instalación
+# Instalación
 
 Dos partes: **tu computador** (donde corre REMO) y **la TV** (a la que hay que permitirle la depuración).
 Las dos deben estar en la **misma red** (Wi-Fi o cable, el mismo router).
@@ -50,7 +50,7 @@ pipx install git+https://github.com/epimient/remo.git
 | Terminal | cualquiera con color verdadero: GNOME Terminal, Konsole, kitty, Alacritty, WezTerm, iTerm2, Windows Terminal |
 | Tamaño | 120×36 o más se ve mejor (funciona desde ~100×30) |
 | `adb` | **no hace falta**: REMO habla ADB por sí mismo |
-| Para instalar el launcher (opcional) | JDK 17 y Android SDK 34 (ver [USO.md § Limpieza](USO.md#-f7--limpieza)) |
+| Para instalar el launcher (opcional) | JDK 17 y Android SDK 34 (ver [USO.md § Limpieza](USO.md#f7--limpieza)) |
 
 ## 2. En la TV
 
@@ -88,7 +88,7 @@ remo
   **«Permitir siempre desde este equipo»** y acepta. Tienes 40 segundos.
 - REMO recuerda la TV: la próxima vez abre directamente. `remo 192.168.1.50` abre una concreta.
 
-¿No la encuentra? → [SOLUCION-DE-PROBLEMAS.md](SOLUCION-DE-PROBLEMAS.md#-remo-no-encuentra-mi-tv)
+¿No la encuentra? → [SOLUCION-DE-PROBLEMAS.md](SOLUCION-DE-PROBLEMAS.md#remo-no-encuentra-mi-tv)
 
 ## Desinstalar
 

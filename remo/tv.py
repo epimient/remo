@@ -96,6 +96,11 @@ class TV:
     def key(self, keycode):
         self.shell(f"input keyevent {keycode}")
 
+    def keys(self, *keycodes):
+        """Several keys in one `input` run: each run costs ~1.6 s on a 1 GB stick, the keys inside it are free."""
+        if keycodes:
+            self.shell("input keyevent " + " ".join(str(k) for k in keycodes))
+
     def launch(self, uri=None, package=None, force_stop=False, intent="android.intent.action.VIEW"):
         """am start wrapper: pass a uri, a package, or both."""
         parts = ["am start"]

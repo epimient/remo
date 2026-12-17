@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "remo-tv"
-version = "1.0.0"
+version = "1.1.0"
 description = "REMO: terminal de control universal para Android TV, Google TV, Fire TV y TV box por ADB"
 readme = "README.md"
 license = "MIT"

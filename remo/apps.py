@@ -84,6 +84,10 @@ def netflix_title_id(title, timeout=8):
     return hits[0] if hits else ""
 
 
+def disney_search_url(text):
+    return "https://www.disneyplus.com/search?q=" + urllib.parse.quote(text)
+
+
 def youtube_search_url(text):
     return "https://www.youtube.com/results?search_query=" + urllib.parse.quote(text)
 

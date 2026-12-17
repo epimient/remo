@@ -3,12 +3,16 @@
 Supported:
     abre netflix | abre stranger things en netflix
     reproduce x en spotify/youtube   (plain 'reproduce x' -> spotify)
+    reproduce high potential en disney como Ana   (profile: 'como' / 'con perfil' / 'perfil')
+    play disney "high potential" -u Ana            (same, terminal style; 'open' = abre)
+    perfiles disney Ana Luis Sofi                 (profile order on screen, saved once)
     busca x en youtube
     vol + | vol - | vol 12 | mute
     home | atras | power | apaga | enciende | mute
     instala <app>
 """
 import re
+import shlex
 import time
 
 from . import apps
@@ -22,18 +26,70 @@ def _strip_accents(text):
 
 
 class Command:
-    kind = None      # 'launch' | 'search' | 'play' | 'volume' | 'mute' | 'power' | 'home' | 'back' | 'install' | 'unknown'
+    kind = None      # 'launch' | 'search' | 'play' | 'volume' | 'mute' | 'power' | 'home' | 'back' | 'install' | 'profiles' | 'unknown'
     target = None    # package, when relevant
     query = None     # text to search / play
     level = None     # volume level
     message = None   # anything the UI should show while doing it
+    profile = None   # profile name for apps with a "who is watching" screen
+    names = None     # 'perfiles' command: profile names in screen order
+
+    def __init__(self, **fields):
+        for k, v in fields.items():
+            setattr(self, k, v)
+
+
+APP_WORDS = {"spotify": "spotify", "youtube": "youtube", "netflix": "netflix", "stremio": "stremio",
+             "disney": "disneyplus", "disney+": "disneyplus", "disneyplus": "disneyplus", "yt": "youtube"}
+
+
+def _app_pkg(word):
+    key = APP_WORDS.get((word or "").lower())
+    return apps.PKG.get(key, "") if key else ""
+
+
+def _parse_flags(text):
+    """play|open <app> "<title>" [-u|--user|--perfil NAME]  ->  Command or None."""
+    try:
+        parts = shlex.split(text)
+    except ValueError:
+        return None
+    if len(parts) < 2 or parts[0].lower() not in ("play", "open"):
+        return None
+    profile, rest, i = None, [], 1
+    while i < len(parts):
+        if parts[i] in ("-u", "--user", "--perfil", "-p") and i + 1 < len(parts):
+            profile, i = parts[i + 1], i + 2
+            continue
+        rest.append(parts[i])
+        i += 1
+    pkg = _app_pkg(rest[0]) if rest else ""
+    if not pkg:
+        return None
+    query = " ".join(rest[1:]) or None
+    kind = ("play" if parts[0].lower() == "play" else "search") if query else "launch"
+    return Command(kind=kind, target=pkg, query=query, profile=profile)
 
 
 def parse(text):
+    flagged = _parse_flags(text.strip())
+    if flagged:
+        return flagged
     c = Command()
     t = _strip_accents(text.strip())
     if not t:
         return c
+    # perfiles <app> A B C  -> remember the on-screen profile order
+    m = re.match(r"^perfiles\s+(\S+)(?:\s+(.+))?$", text.strip(), re.I)
+    if m and _app_pkg(m.group(1).lower()):
+        names = [n for n in re.split(r"[,\s]+", m.group(2) or "") if n]
+        return Command(kind="profiles", target=_app_pkg(m.group(1).lower()), names=names)
+    # "... como Ale" / "... con perfil Ale" / "... perfil Ale" at the end selects the profile
+    pm = re.search(r"\s+(?:como|con perfil|perfil|as)\s+(\S+)$", t)
+    if pm:
+        pm_orig = re.search(r"(\S+)\s*$", text)
+    if pm and re.match(r"^(?:reproduce|pon|play|abre|abrir|busca|ve a)\b", t):
+        c.profile, t = pm_orig.group(1), t[:pm.start()]
 
     m = re.match(r"^vol(?:umen)?\s*(\+|-|\+\+|--|mute|\d{1,2})$", t)
     if m:
@@ -69,13 +125,12 @@ def parse(text):
         return c
 
     # reproduce <x> [en|on <app>]
-    m = re.match(r"^(?:reproduce|pon|toca|suena|escucha|play)\s+(.+?)(?:\s+(?:en|on)\s+(\w+))?$", t)
+    m = re.match(r"^(?:reproduce|pon|toca|suena|escucha|play)\s+(.+?)(?:\s+(?:en|on)\s+(\S+))?$", t)
     if m:
         c.kind = "play"
         c.query, app = m.group(1), m.group(2)
-        if app and app in (_strip_accents(a) for a in ("spotify", "youtube", "netflix", "stremio", "disney")):
-            target = apps.PKG.get({"disney": "disneyplus"}.get(app, app), "")
-            c.target = target
+        if app and _app_pkg(app):
+            c.target = _app_pkg(app)
         else:
             c.target = apps.PKG["spotify"]  # default sink for music
         return c
@@ -87,7 +142,7 @@ def parse(text):
         c.kind = "search"
         c.query, app = m.group(1), m.group(2)
         if app:
-            c.target = apps.PKG.get({"disney": "disneyplus"}.get(app, app), "")
+            c.target = _app_pkg(app) or apps.PKG.get(app, "")
         else:
             norm = " ".join(c.query.split())
             if norm in apps.ALIASES:            # 'abre netflix' -> just launch
@@ -99,7 +154,7 @@ def parse(text):
         c.kind = "search"
         c.query, app = m.group(1), m.group(2)
         if app:
-            c.target = apps.PKG.get({"disney": "disneyplus"}.get(app, app), "")
+            c.target = _app_pkg(app) or apps.PKG.get(app, "")
         if not c.target:
             c.target = apps.fuzzy_package(c.query)
         return c

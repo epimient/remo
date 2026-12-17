@@ -212,7 +212,7 @@ class Remote(App):
         super().__init__()
         self.host, self.port = _initial_target()
         self.tv = TV(self.host, self.port)
-        self.doer = Doer(self.tv)
+        self.doer = self._doer(self.tv, self.host)
         self.jobs = queue.Queue()
         self.app_rows = list(APP_ROWS)
         self._seen_tabs = set()
@@ -350,7 +350,7 @@ class Remote(App):
 
     def _use_tv(self, tv, host, port):
         old = self.tv
-        self.tv, self.doer, self.host, self.port = tv, Doer(tv), host, port
+        self.tv, self.doer, self.host, self.port = tv, self._doer(tv, host), host, port
         self._snapshot, self._error, self._linked = None, None, False
         self.device_info, self.home_pkg = None, ""
         try:
@@ -471,6 +471,11 @@ class Remote(App):
     # ---------- logging ----------
     TAGS = {"sys": (MUTED, "SYS"), "ok": (GREEN, " OK"), "err": (RED, "ERR"),
             "cmd": (ORANGE, "CMD"), "tv": (PURPLE, " TV")}
+
+    def _doer(self, tv, host):
+        doer = Doer(tv, host)
+        doer.say = lambda text: self.ui_log(text, "tv")
+        return doer
 
     def ui_log(self, text, kind="tv"):
         if threading.current_thread() is threading.main_thread():
@@ -609,7 +614,7 @@ uso:  remo                 abre la última TV usada (o busca TVs en tu red)
       remo --version
 
 Dentro: F1 mando · F2-F9 pestañas · Ctrl+C salir.  Docs: https://github.com/epimient/remo"""
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def main(argv=None):

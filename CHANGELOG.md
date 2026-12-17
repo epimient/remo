@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.1.0 — 2026-12-17
+
+- Perfiles y reproducción: `reproduce <título> en disney como <perfil>` (y `play disney "<título>" -u <perfil>`) elige el perfil, busca y reproduce, y confirma que el vídeo suena. Netflix: `como <perfil>`.
+- `perfiles <app> A B C` guarda el orden de los perfiles por TV.
+- Las secuencias de teclas van en una sola orden ADB (~1,6 s menos por tecla en TV sticks).
+
 ## 1.0.0 — 2026-12-17
 
 Primera versión pública.

@@ -11,9 +11,13 @@
 
 **遠隔操作端末 · Terminal de control universal para tu TV**
 
+Versión 1.1.0 · Basado en [CleanYourTV](https://github.com/Gathin23/cleanyourtv) de Gathin23
+
 Mando, monitor tipo htop, diagnóstico, limpieza de bloatware, gestor de apps y fondos de pantalla
 para **Android TV, Google TV, Fire TV, TV sticks y TV box**, desde la terminal y por Wi-Fi.
 
+![Versión 1.1.0](https://img.shields.io/badge/versión-1.1.0-ff6a00)
+[![Basado en CleanYourTV](https://img.shields.io/badge/basado%20en-CleanYourTV-9d6bff)](https://github.com/Gathin23/cleanyourtv)
 [![Licencia MIT](https://img.shields.io/badge/licencia-MIT-ff6a00)](LICENSE)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-9d6bff)
 ![Sin root](https://img.shields.io/badge/root-no%20necesario-3dff6e)
@@ -24,18 +28,18 @@ para **Android TV, Google TV, Fire TV, TV sticks y TV box**, desde la terminal y
 
 ---
 
-## ✨ Qué hace
+## Qué hace
 
-| | Pestaña | Para qué sirve |
-|---|---|---|
-| 🎮 | **CONTROL** (F2) | Mando completo con el teclado o el ratón, apps de la TV numeradas, comandos en español (`abre netflix`, `reproduce gatos en youtube`, `vol 12`). |
-| 📈 | **MONITOR** (F3) | Como `htop`: RAM, swap y CPU con barras, procesos ordenados por memoria. Cierra apps o les quita el segundo plano. |
-| 💾 | **ALMACÉN** (F4) | Espacio libre, tamaño de cada app (APK, datos, caché). Libera la caché de todas las apps de un golpe. |
-| 📦 | **APPS** (F5) | Todas las apps: abrir, desactivar, desinstalar, bloquear segundo plano, **instalar APKs desde tu PC**. |
-| 🩺 | **DIAGNÓSTICO** (F6) | Detecta reinicios forzados (watchdog), RAM baja, procesos matados por memoria, disco lleno, caché y apps pesadas. Propone el arreglo y lo aplica. |
-| 🧹 | **LIMPIEZA** (F7) | Integra [CleanYourTV](https://github.com/Gathin23/cleanyourtv): elige la lista de bloatware de **tu modelo** (200+), desactiva telemetría y anuncios, instala un launcher limpio estilo Apple TV y lo deshace todo si quieres. |
-| 🖼️ | **FONDO** (F8) | Sube tus fotos como fondos rotativos del launcher, fija una o cambia el intervalo. |
-| 📡 | **TVs** (F9) | Busca TVs en tu red, guarda varias y cambia entre ellas. |
+| Pestaña | Para qué sirve |
+|---|---|
+| **CONTROL** (F2) | Mando completo con el teclado o el ratón, apps de la TV numeradas, comandos en español (`abre netflix`, `reproduce bluey en disney como Ana`, `vol 12`) o estilo terminal (`play disney "bluey" -u Ana`). |
+| **MONITOR** (F3) | Como `htop`: RAM, swap y CPU con barras, procesos ordenados por memoria. Cierra apps o les quita el segundo plano. |
+| **ALMACÉN** (F4) | Espacio libre, tamaño de cada app (APK, datos, caché). Libera la caché de todas las apps de un golpe. |
+| **APPS** (F5) | Todas las apps: abrir, desactivar, desinstalar, bloquear segundo plano, **instalar APKs desde tu PC**. |
+| **DIAGNÓSTICO** (F6) | Detecta reinicios forzados (watchdog), RAM baja, procesos matados por memoria, disco lleno, caché y apps pesadas. Propone el arreglo y lo aplica. |
+| **LIMPIEZA** (F7) | Integra [CleanYourTV](https://github.com/Gathin23/cleanyourtv): elige la lista de bloatware de **tu modelo** (200+), desactiva telemetría y anuncios, instala un launcher limpio estilo Apple TV y lo deshace todo si quieres. |
+| **FONDO** (F8) | Sube tus fotos como fondos rotativos del launcher, fija una o cambia el intervalo. |
+| **TVs** (F9) | Busca TVs en tu red, guarda varias y cambia entre ellas. |
 
 Todo lo que borra datos **pide confirmación** (el botón por defecto es *Cancelar*) y las apps críticas
 del sistema están protegidas: REMO no te deja sin Home, sin ajustes ni sin servicios de Google.
@@ -59,18 +63,18 @@ del sistema están protegidas: REMO no te deja sin Home, sin ajustes ni sin serv
   </tr>
 </table>
 
-## 📺 ¿Funciona con mi TV?
+## ¿Funciona con mi TV?
 
 | Dispositivo | Soporte |
 |---|---|
-| ✅ Android TV / Google TV (Xiaomi Mi Box y Mi TV Stick, Chromecast con Google TV, Nvidia Shield, TCL, Hisense, Sony, Philips…) | Completo |
-| ✅ TV box Android genéricos (X96, H96, Tanix, MXQ…) | Completo |
-| ⚠️ Amazon Fire TV / Fire TV Stick | Todo menos cambiar el launcher (Fire OS no lo permite) |
-| ❌ Roku, Samsung (Tizen), LG (webOS), Apple TV | No usan Android: no tienen ADB. Ver [¿Y Roku?](docs/COMPATIBILIDAD.md#-y-roku) |
+| Android TV / Google TV (Xiaomi Mi Box y Mi TV Stick, Chromecast con Google TV, Nvidia Shield, TCL, Hisense, Sony, Philips…) | Completo |
+| TV box Android genéricos (X96, H96, Tanix, MXQ…) | Completo |
+| Amazon Fire TV / Fire TV Stick | Todo menos cambiar el launcher (Fire OS no lo permite) |
+| Roku, Samsung (Tizen), LG (webOS), Apple TV | No usan Android: no tienen ADB. Ver [¿Y Roku?](docs/COMPATIBILIDAD.md#y-roku) |
 
 Detalle completo en **[docs/COMPATIBILIDAD.md](docs/COMPATIBILIDAD.md)**.
 
-## 🚀 Instalación rápida
+## Instalación rápida
 
 Necesitas **Python 3.9+** en tu computador (Linux, macOS o Windows) y la TV en la **misma red Wi-Fi**.
 
@@ -92,7 +96,7 @@ Con [pipx](https://pipx.pypa.io): `pipx install git+https://github.com/epimient/
 2. **Opciones para desarrolladores** → activa **Depuración USB** (y **Depuración por red/ADB** si aparece).
 3. Abre `remo`: busca tu TV solo. La primera vez, **acepta el aviso** «¿Permitir la depuración?» en la TV.
 
-## ⌨️ Uso
+## Uso
 
 ```text
 remo                   abre la última TV usada (o busca en tu red la primera vez)
@@ -109,14 +113,14 @@ remo --help
 
 Cada pestaña muestra sus teclas abajo. Manual completo: **[docs/USO.md](docs/USO.md)**.
 
-## 🩺 Un caso real
+## Un caso real
 
 REMO nació diagnosticando un Xiaomi Mi TV Stick (1 GB de RAM) que **se reiniciaba al abrir Netflix
 o Disney+**. El log mostró que al arrancar el decodificador de vídeo protegido (DRM) no quedaba
 memoria y el *watchdog* reiniciaba el equipo. La pestaña DIAGNÓSTICO detecta exactamente eso.
 Historia y arreglo: **[docs/SOLUCION-DE-PROBLEMAS.md](docs/SOLUCION-DE-PROBLEMAS.md)**.
 
-## 🔐 Seguridad
+## Seguridad
 
 - REMO usa **ADB**, la depuración oficial de Android: sin root, sin apps instaladas en la TV.
 - La clave de tu PC queda en `~/.android/adbkey` (la misma que usa `adb`); la TV la autoriza una vez.
@@ -124,7 +128,7 @@ Historia y arreglo: **[docs/SOLUCION-DE-PROBLEMAS.md](docs/SOLUCION-DE-PROBLEMAS
 - Con la depuración activada, cualquiera en tu red que la TV autorice puede controlarla. Si no usas
   REMO durante un tiempo, apaga **Depuración USB** en la TV.
 
-## 🧪 Desarrollo
+## Desarrollo
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e .
@@ -136,7 +140,10 @@ python3 -m venv .venv && .venv/bin/pip install -e .
 Las pruebas no necesitan TV: `tests/fake_tv.py` responde con salidas reales capturadas de un Mi TV Stick.
 Contribuciones bienvenidas: abre un *issue* con el modelo de tu TV si algo no funciona.
 
-## 🙏 Créditos
+## Créditos
+
+REMO está basado en **[CleanYourTV](https://github.com/Gathin23/cleanyourtv)**: nació como su interfaz
+de terminal y reutiliza su trabajo para todo lo relacionado con limpiar la TV.
 
 - **[CleanYourTV](https://github.com/Gathin23/cleanyourtv)** (MIT) por Gathin23 y su comunidad: las listas
   de bloatware por modelo, los scripts de limpieza con sus protecciones y el launcher. REMO los ejecuta,
@@ -144,7 +151,7 @@ Contribuciones bienvenidas: abre un *issue* con el modelo de tu TV si algo no fu
 - [Textual](https://textual.textualize.io) para la interfaz y [adb-shell](https://github.com/JeffLIrion/adb_shell)
   para hablar con la TV sin instalar `adb`.
 
-## 📄 Licencia
+## Licencia
 
 [MIT](LICENSE) © 2026 epimient. Android, Google TV, Fire TV, Roku, Netflix y Disney+ son marcas de sus
 respectivos dueños; REMO no está afiliado a ninguno.

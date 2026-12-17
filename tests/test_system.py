@@ -67,3 +67,19 @@ if REAL:  # every list of a real checkout must parse the way disable.sh expects
                 c.parse_list(f.read())
     print(f"ok: {len(os.listdir(ex))} listas reales de {REAL}")
 print("ok: listas de limpieza")
+
+
+def test_commands():
+    from remo import commands as c
+    disney = c.apps.PKG["disneyplus"]
+    for text in ('reproduce high potential en disney como Ana', 'play disney "high potential" -u Ana'):
+        x = c.parse(text)
+        assert (x.kind, x.target, x.query, x.profile) == ("play", disney, "high potential", "Ana"), text
+    x = c.parse("Perfiles disney Ana, Luis Sofía")
+    assert (x.kind, x.names) == ("profiles", ["Ana", "Luis", "Sofía"])
+    assert c.parse("play spotify").kind == "launch" and c.parse("abre netflix").kind == "launch"
+    assert c.parse("reproduce gatos en youtube").profile is None
+    print("ok: comandos con perfil")
+
+
+test_commands()
